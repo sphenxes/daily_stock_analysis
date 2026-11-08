@@ -103,7 +103,7 @@ const settingsHelpZhCN: SettingsHelpMap = {
   'settings.ai_model.LITELLM_MODEL': {
     title: 'Primary model',
     summary: 'Specifies the LLM model used by default in the regular analysis flow.',
-    usage: '推荐使用 provider/model 格式，例如 deepseek/deepseek-v4-flash、gemini/gemini-3.6-flash 或 ollama/qwen3:8b。',
+    usage: 'Use the provider/model format, e.g. deepseek/deepseek-v4-flash, gemini/gemini-3.6-flash or ollama/qwen3:8b.',
     valueNotes: [
       'System configuration priority is LITELLM_CONFIG → LLM_CHANNELS → LITELLM_MODEL → legacy provider keys. > LLM_CHANNELS > legacy provider keys.',
       'If left empty, the system tries to infer it from the configured API Key or channel declarations.',
