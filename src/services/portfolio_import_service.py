@@ -37,40 +37,40 @@ DEFAULT_PARSER_SPECS: Tuple[CsvParserSpec, ...] = (
     CsvParserSpec(
         broker="huatai",
         aliases=(),
-        display_name="华泰",
+        display_name="Huatai",
         column_hints={
-            "trade_date": ("成交日期", "成交时间", "发生日期", "日期"),
-            "symbol": ("证券代码", "股票代码", "代码"),
-            "side": ("买卖标志", "买卖方向", "操作"),
-            "quantity": ("成交数量", "数量", "成交股数"),
-            "price": ("成交均价", "成交价格", "价格", "成交价", "均价"),
-            "trade_uid": ("成交编号", "成交序号", "流水号"),
+            "trade_date": ("Trade date", "Trade time", "Occurrence date", "Date"),
+            "symbol": ("Security code", "Stock code", "Symbol"),
+            "side": ("Buy/sell flag", "Trade direction", "Actions"),
+            "quantity": ("Traded quantity", "Quantity", "Traded shares"),
+            "price": ("Average trade price", "Trade price", "Price", "Deal price", "Avg price"),
+            "trade_uid": ("Trade number", "Trade serial number", "Transaction serial number"),
         },
     ),
     CsvParserSpec(
         broker="citic",
         aliases=("zhongxin",),
-        display_name="中信",
+        display_name="CITIC",
         column_hints={
-            "trade_date": ("发生日期", "成交日期", "日期"),
-            "symbol": ("证券代码", "股票代码", "代码"),
-            "side": ("买卖方向", "买卖标志", "业务名称"),
-            "quantity": ("成交数量", "数量", "成交股数"),
-            "price": ("成交价格", "成交均价", "价格", "成交价"),
-            "trade_uid": ("合同编号", "成交编号", "委托编号"),
+            "trade_date": ("Occurrence date", "Trade date", "Date"),
+            "symbol": ("Security code", "Stock code", "Symbol"),
+            "side": ("Trade direction", "Buy/sell flag", "Business name"),
+            "quantity": ("Traded quantity", "Quantity", "Traded shares"),
+            "price": ("Trade price", "Average trade price", "Price", "Deal price"),
+            "trade_uid": ("Contract number", "Trade number", "Order number"),
         },
     ),
     CsvParserSpec(
         broker="cmb",
         aliases=("zhaoshang", "cmbchina"),
-        display_name="招商",
+        display_name="China Merchants",
         column_hints={
-            "trade_date": ("日期", "成交日期", "发生日期"),
-            "symbol": ("证券代码", "股票代码", "代码"),
-            "side": ("交易方向", "买卖方向", "买卖标志"),
-            "quantity": ("成交股数", "成交数量", "数量"),
-            "price": ("成交价", "成交价格", "成交均价", "均价"),
-            "trade_uid": ("流水号", "成交编号", "成交序号"),
+            "trade_date": ("Date", "Trade date", "Occurrence date"),
+            "symbol": ("Security code", "Stock code", "Symbol"),
+            "side": ("Trade direction", "Trade direction", "Buy/sell flag"),
+            "quantity": ("Traded shares", "Traded quantity", "Quantity"),
+            "price": ("Deal price", "Trade price", "Average trade price", "Avg price"),
+            "trade_uid": ("Transaction serial number", "Trade number", "Trade serial number"),
         },
     ),
 )
@@ -302,10 +302,10 @@ class PortfolioImportService:
         trade_date_raw = self._pick(
             row,
             *(broker_hints.get("trade_date") or ()),
-            "成交日期",
-            "发生日期",
-            "日期",
-            "成交时间",
+            "Trade date",
+            "Occurrence date",
+            "Date",
+            "Trade time",
         )
         trade_date_obj = self._parse_date(trade_date_raw)
         if trade_date_obj is None:
@@ -314,9 +314,9 @@ class PortfolioImportService:
         symbol_raw = self._pick(
             row,
             *(broker_hints.get("symbol") or ()),
-            "证券代码",
-            "股票代码",
-            "代码",
+            "Security code",
+            "Stock code",
+            "Symbol",
         )
         symbol = canonical_stock_code(str(symbol_raw or "").strip())
         if not symbol:
@@ -325,21 +325,21 @@ class PortfolioImportService:
         side_raw = self._pick(
             row,
             *(broker_hints.get("side") or ()),
-            "买卖标志",
-            "买卖方向",
-            "交易方向",
-            "业务名称",
-            "操作",
+            "Buy/sell flag",
+            "Trade direction",
+            "Trade direction",
+            "Business name",
+            "Actions",
         )
         side = self._normalize_side(side_raw)
         if side is None:
             return None
 
         quantity = self._parse_float(
-            self._pick(row, *(broker_hints.get("quantity") or ()), "成交数量", "数量", "成交股数")
+            self._pick(row, *(broker_hints.get("quantity") or ()), "Traded quantity", "Quantity", "Traded shares")
         )
         price = self._parse_float(
-            self._pick(row, *(broker_hints.get("price") or ()), "成交均价", "成交价格", "价格", "成交价", "均价")
+            self._pick(row, *(broker_hints.get("price") or ()), "Average trade price", "Trade price", "Price", "Deal price", "Avg price")
         )
         if quantity is None or quantity <= 0 or price is None or price <= 0:
             return None
@@ -359,13 +359,13 @@ class PortfolioImportService:
         trade_uid = self._pick(
             row,
             *(broker_hints.get("trade_uid") or ()),
-            "成交编号",
-            "成交序号",
-            "合同编号",
-            "委托编号",
-            "流水号",
+            "Trade number",
+            "Trade serial number",
+            "Contract number",
+            "Order number",
+            "Transaction serial number",
         )
-        currency = self._pick(row, "币种", "货币")
+        currency = self._pick(row, "Currency", "Currency")
 
         return {
             "trade_date": trade_date_obj,
@@ -418,8 +418,8 @@ class PortfolioImportService:
         if not text:
             return None
         compact = text.replace(" ", "")
-        buy_exact = {"buy", "b", "买", "买入", "证券买入", "普通买入"}
-        sell_exact = {"sell", "s", "卖", "卖出", "证券卖出", "普通卖出"}
+        buy_exact = {"buy", "b", "buy", "Buy", "Securities buy", "Regular buy"}
+        sell_exact = {"sell", "s", "sell", "Sell", "Securities sell", "Regular sell"}
         if compact in buy_exact:
             return "buy"
         if compact in sell_exact:

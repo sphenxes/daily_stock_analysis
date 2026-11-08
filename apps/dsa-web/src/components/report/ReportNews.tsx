@@ -9,15 +9,15 @@ import type { NewsIntelItem, ReportLanguage } from '../../types/analysis';
 import { getReportText, normalizeReportLanguage } from '../../utils/reportLanguage';
 
 interface ReportNewsProps {
-  recordId?: number;  // 分析历史记录主键 ID
+  recordId?: number;  // Primary key ID of the analysis history record
   limit?: number;
   language?: ReportLanguage;
 }
 
 const NEWS_SOURCE_TEXT = {
   zh: {
-    sourceLabel: '相关资讯/后续检索',
-    sourceHint: '来源：报告页补充资讯；是否用于分析以输入数据块为准。',
+    sourceLabel: 'Related news / follow-up search',
+    sourceHint: 'Source: supplementary news on the report page; whether it was used in the analysis is determined by the input data blocks.',
   },
   en: {
     sourceLabel: 'Related news / follow-up retrieval',

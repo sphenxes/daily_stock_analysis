@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 ===================================
-历史记录接口
+History API
 ===================================
 
-职责：
-1. 提供 GET /api/v1/history 历史列表查询接口
-2. 提供 GET /api/v1/history/{query_id} 历史详情查询接口
+Responsibilities:
+1. Provides the GET /api/v1/history history list query endpoint
+2. Provides GET /api/v1/history/{query_id} history detail query endpoint
 """
 
 import logging
@@ -99,7 +99,7 @@ def _history_share_image_input(
             status_code=404,
             detail={
                 "error": "not_found",
-                "message": f"未找到 id/query_id={record_id} 的分析记录",
+                "message": f"Not found id/query_id={record_id} analysis record",
             },
         )
 
@@ -111,7 +111,7 @@ def _history_share_image_input(
             status_code=500,
             detail={
                 "error": "generation_failed",
-                "message": f"生成分享图片所需报告失败: {exc.message}",
+                "message": f"Failed to generate the report needed for the share image: {exc.message}",
             },
         ) from exc
 
@@ -120,7 +120,7 @@ def _history_share_image_input(
             status_code=404,
             detail={
                 "error": "not_found",
-                "message": f"未找到 id/query_id={record_id} 的报告内容",
+                "message": f"Not found id/query_id={record_id} report content",
             },
         )
     return result, markdown_content
@@ -224,8 +224,8 @@ def _extract_guardrail_reason(raw_result: Any) -> Optional[str]:
     "",
     response_model=HistoryListResponse,
     responses={
-        200: {"description": "历史记录列表"},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "History list"},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史分析列表",
     description="分页获取历史分析记录摘要，支持按股票代码和日期范围筛选"
@@ -240,21 +240,21 @@ def get_history_list(
     db_manager: DatabaseManager = Depends(get_database_manager)
 ) -> HistoryListResponse:
     """
-    获取历史分析列表
+    Get the history analysis list
     
-    分页获取历史分析记录摘要，支持按股票代码和日期范围筛选
+    Paginated history analysis record summaries, filterable by stock code and date range
     
     Args:
-        stock_code: 股票代码筛选
-        report_type: 报告类型筛选
-        start_date: 开始日期
-        end_date: 结束日期
-        page: 页码
-        limit: 每页数量
-        db_manager: 数据库管理器依赖
+        stock_code: Stock code filter
+        report_type: Report type filter
+        start_date: Start date
+        end_date: End date
+        page: Page number
+        limit: Items per page
+        db_manager: Database manager dependency
         
     Returns:
-        HistoryListResponse: 历史记录列表
+        HistoryListResponse: History list
     """
     try:
         service = HistoryService(db_manager)
@@ -309,7 +309,7 @@ def get_history_list(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询历史列表失败: {str(e)}"
+                "message": f"Failed to query history list: {str(e)}"
             }
         )
 
@@ -318,10 +318,10 @@ def get_history_list(
     "/by-code/{stock_code}",
     response_model=DeleteHistoryResponse,
     responses={
-        200: {"description": "删除成功"},
-        400: {"description": "股票代码不能为空", "model": ErrorResponse},
-        404: {"description": "未找到记录", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Deleted successfully"},
+        400: {"description": "Stock code must not be empty", "model": ErrorResponse},
+        404: {"description": "Record not found", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="按股票代码删除历史分析记录",
     description="删除指定股票代码的所有分析历史记录（支持代码变体归一化匹配）",
@@ -335,7 +335,7 @@ def delete_history_by_code(
         if not candidates:
             raise HTTPException(
                 status_code=400,
-                detail={"error": "invalid_request", "message": "stock_code 不能为空"},
+                detail={"error": "invalid_request", "message": "stock_code Cannot be empty"},
             )
 
         deleted = 0
@@ -363,7 +363,7 @@ def delete_history_by_code(
         logger.error(f"按股票代码删除历史记录失败: {e}", exc_info=True)
         raise HTTPException(
             status_code=500,
-            detail={"error": "internal_error", "message": f"删除失败: {str(e)}"},
+            detail={"error": "internal_error", "message": f"Delete failed: {str(e)}"},
         )
 
 
@@ -371,9 +371,9 @@ def delete_history_by_code(
     "",
     response_model=DeleteHistoryResponse,
     responses={
-        200: {"description": "删除成功"},
-        400: {"description": "请求参数错误", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Deleted successfully"},
+        400: {"description": "Invalid request parameters", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="删除历史分析记录",
     description="按历史记录主键 ID 批量删除分析历史"
@@ -383,7 +383,7 @@ def delete_history_records(
     db_manager: DatabaseManager = Depends(get_database_manager)
 ) -> DeleteHistoryResponse:
     """
-    按主键 ID 批量删除历史分析记录。
+    Batch delete history analysis records by primary key ID.
     """
     record_ids = sorted({record_id for record_id in request.record_ids if record_id is not None})
     if not record_ids:
@@ -391,7 +391,7 @@ def delete_history_records(
             status_code=400,
             detail={
                 "error": "invalid_request",
-                "message": "record_ids 不能为空"
+                "message": "record_ids Cannot be empty"
             }
         )
 
@@ -407,7 +407,7 @@ def delete_history_records(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"删除历史记录失败: {str(e)}"
+                "message": f"Failed to delete history records: {str(e)}"
             }
         )
 
@@ -416,8 +416,8 @@ def delete_history_records(
     "/stocks",
     response_model=StockBarResponse,
     responses={
-        200: {"description": "不重复个股列表"},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Distinct stock list"},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取不重复个股列表",
     description="返回历史记录中每只股票的最新一条分析摘要，不包含大盘复盘（code=MARKET）。",
@@ -513,7 +513,7 @@ def get_stock_bar(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询个股栏失败: {str(e)}",
+                "message": f"Failed to query stock bar: {str(e)}",
             },
         )
 
@@ -522,9 +522,9 @@ def get_stock_bar(
     "/{record_id}",
     response_model=AnalysisReport,
     responses={
-        200: {"description": "报告详情"},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Report details"},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史报告详情",
     description="根据分析历史记录 ID 或 query_id 获取完整的历史分析报告"
@@ -534,20 +534,20 @@ def get_history_detail(
     db_manager: DatabaseManager = Depends(get_database_manager)
 ) -> AnalysisReport:
     """
-    获取历史报告详情
+    Get history report details
     
-    根据分析历史记录主键 ID 或 query_id 获取完整的历史分析报告。
-    优先尝试按主键 ID（整数）查询，若参数不是合法整数则按 query_id 查询。
+    Get the full history analysis report by analysis history primary key ID or query_id.
+    Tries the primary key ID (integer) first; if the parameter is not a valid integer, queries by query_id.
     
     Args:
-        record_id: 分析历史记录主键 ID（整数）或 query_id（字符串）
-        db_manager: 数据库管理器依赖
+        record_id: Analysis history primary key ID (integer) or query_id (string)
+        db_manager: Database manager dependency
         
     Returns:
-        AnalysisReport: 完整分析报告
+        AnalysisReport: Full analysis report
         
     Raises:
-        HTTPException: 404 - 报告不存在
+        HTTPException: 404 - Report not found
     """
     try:
         service = HistoryService(db_manager)
@@ -560,7 +560,7 @@ def get_history_detail(
                 status_code=404,
                 detail={
                     "error": "not_found",
-                    "message": f"未找到 id/query_id={record_id} 的分析记录"
+                    "message": f"Not found id/query_id={record_id} analysis record"
                 }
             )
         
@@ -686,7 +686,7 @@ def get_history_detail(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询历史详情失败: {str(e)}"
+                "message": f"Failed to query history details: {str(e)}"
             }
         )
 
@@ -695,9 +695,9 @@ def get_history_detail(
     "/{record_id}/diagnostics",
     response_model=RunDiagnosticSummaryResponse,
     responses={
-        200: {"description": "运行诊断摘要"},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Run diagnostics summary"},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史报告运行诊断摘要",
     description="根据分析历史记录 ID 或 query_id 获取用户可读诊断摘要和脱敏复制文本。",
@@ -707,7 +707,7 @@ def get_history_diagnostics(
     db_manager: DatabaseManager = Depends(get_database_manager),
 ) -> RunDiagnosticSummaryResponse:
     """
-    获取历史报告运行诊断摘要。
+    Get the run diagnostics summary of a history report.
     """
     try:
         service = HistoryService(db_manager)
@@ -717,7 +717,7 @@ def get_history_diagnostics(
                 status_code=404,
                 detail={
                     "error": "not_found",
-                    "message": f"未找到 id/query_id={record_id} 的分析记录",
+                    "message": f"Not found id/query_id={record_id} analysis record",
                 },
             )
         return RunDiagnosticSummaryResponse.model_validate(summary)
@@ -729,7 +729,7 @@ def get_history_diagnostics(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询运行诊断摘要失败: {str(e)}",
+                "message": f"Failed to query run diagnostics summary: {str(e)}",
             },
         )
 
@@ -738,9 +738,9 @@ def get_history_diagnostics(
     "/{record_id}/flow",
     response_model=RunFlowSnapshot,
     responses={
-        200: {"description": "运行流快照"},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Run stream snapshot"},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史报告运行流",
     description="根据分析历史记录 ID 或 query_id 获取数据流/信息流快照。",
@@ -750,7 +750,7 @@ def get_history_run_flow(
     db_manager: DatabaseManager = Depends(get_database_manager),
 ) -> RunFlowSnapshot:
     """
-    获取历史报告运行流。
+    Get the run stream of a history report.
     """
     try:
         service = HistoryService(db_manager)
@@ -760,7 +760,7 @@ def get_history_run_flow(
                 status_code=404,
                 detail={
                     "error": "not_found",
-                    "message": f"未找到 id/query_id={record_id} 的分析记录",
+                    "message": f"Not found id/query_id={record_id} analysis record",
                 },
             )
         return snapshot
@@ -772,7 +772,7 @@ def get_history_run_flow(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询运行流快照失败: {str(e)}",
+                "message": f"Failed to query run stream snapshot: {str(e)}",
             },
         )
 
@@ -781,8 +781,8 @@ def get_history_run_flow(
     "/{record_id}/news",
     response_model=NewsIntelResponse,
     responses={
-        200: {"description": "新闻情报列表"},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "News intelligence list"},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史报告关联新闻",
     description="根据分析历史记录 ID 获取关联的新闻情报列表（为空也返回 200）"
@@ -793,18 +793,18 @@ def get_history_news(
     db_manager: DatabaseManager = Depends(get_database_manager)
 ) -> NewsIntelResponse:
     """
-    获取历史报告关联新闻
+    Get news associated with a history report
 
-    根据分析历史记录 ID 或 query_id 获取关联的新闻情报列表。
-    在内部完成 record_id → query_id 的解析。
+    Get the associated news intelligence list by analysis history record ID or query_id.
+    Resolves record_id to query_id internally.
 
     Args:
-        record_id: 分析历史记录主键 ID（整数）或 query_id（字符串）
-        limit: 返回数量限制
-        db_manager: 数据库管理器依赖
+        record_id: Analysis history primary key ID (integer) or query_id (string)
+        limit: Limit on the number returned
+        db_manager: Database manager dependency
 
     Returns:
-        NewsIntelResponse: 新闻情报列表
+        NewsIntelResponse: News intelligence list
     """
     try:
         service = HistoryService(db_manager)
@@ -830,7 +830,7 @@ def get_history_news(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"查询新闻情报失败: {str(e)}"
+                "message": f"Failed to query news intelligence: {str(e)}"
             }
         )
 
@@ -839,10 +839,10 @@ def get_history_news(
     "/{record_id}/share-image-html",
     response_class=HTMLResponse,
     responses={
-        200: {"description": "供桌面端内置 Chromium 渲染的分享图 HTML"},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        413: {"description": "报告内容超过分享图长度上限", "model": ErrorResponse},
-        500: {"description": "报告生成失败", "model": ErrorResponse},
+        200: {"description": "Share image HTML rendered by the desktop built-in Chromium"},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        413: {"description": "Report content exceeds the share image length limit", "model": ErrorResponse},
+        500: {"description": "Report generation failed", "model": ErrorResponse},
     },
     summary="获取历史报告分享图 HTML",
     description="根据历史报告与持久化结构化数据生成只供桌面端本地截图的确定性 HTML",
@@ -859,7 +859,7 @@ def get_history_share_image_html(
             status_code=413,
             detail={
                 "error": "share_image_too_large",
-                "message": f"报告内容超过分享图片上限 {max_chars} 字符",
+                "message": f"Report content exceeds the share image limit of {max_chars} characters",
             },
         )
 
@@ -875,7 +875,7 @@ def get_history_share_image_html(
             status_code=500,
             detail={
                 "error": "generation_failed",
-                "message": "生成桌面分享图片内容失败",
+                "message": "Failed to generate desktop share image content",
             },
         ) from exc
 
@@ -893,10 +893,10 @@ def get_history_share_image_html(
     "/{record_id}/share-image",
     response_class=Response,
     responses={
-        200: {"description": "PNG 分享图片", "content": {"image/png": {}}},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        500: {"description": "报告生成失败", "model": ErrorResponse},
-        503: {"description": "图片渲染器不可用", "model": ErrorResponse},
+        200: {"description": "PNG Share image", "content": {"image/png": {}}},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        500: {"description": "Report generation failed", "model": ErrorResponse},
+        503: {"description": "Image renderer unavailable", "model": ErrorResponse},
     },
     summary="生成历史报告分享图片",
     description="根据历史报告 Markdown 与持久化结构化数据生成确定性的 PNG 分享图片",
@@ -919,7 +919,7 @@ def get_history_share_image(
             status_code=503,
             detail={
                 "error": "share_image_unavailable",
-                "message": f"分享图片生成失败，请检查 {engine} 转图工具是否已安装并可用",
+                "message": f"Share image generation failed, check whether the {engine} image conversion tool is installed and available",
             },
         )
 
@@ -939,9 +939,9 @@ def get_history_share_image(
     "/{record_id}/markdown",
     response_model=MarkdownReportResponse,
     responses={
-        200: {"description": "Markdown 格式报告"},
-        404: {"description": "报告不存在", "model": ErrorResponse},
-        500: {"description": "服务器错误", "model": ErrorResponse},
+        200: {"description": "Markdown -format report"},
+        404: {"description": "Report not found", "model": ErrorResponse},
+        500: {"description": "Server error", "model": ErrorResponse},
     },
     summary="获取历史报告 Markdown 格式",
     description="根据分析历史记录 ID 获取 Markdown 格式的完整分析报告"
@@ -951,20 +951,20 @@ def get_history_markdown(
     db_manager: DatabaseManager = Depends(get_database_manager)
 ) -> MarkdownReportResponse:
     """
-    获取历史报告的 Markdown 格式内容
+    Get the Markdown content of a history report
 
-    根据分析历史记录 ID 或 query_id 生成与推送通知格式一致的 Markdown 报告。
+    Generates a Markdown report in the same format as the push notification, by analysis history record ID or query_id.
 
     Args:
-        record_id: 分析历史记录主键 ID（整数）或 query_id（字符串）
-        db_manager: 数据库管理器依赖
+        record_id: Analysis history primary key ID (integer) or query_id (string)
+        db_manager: Database manager dependency
 
     Returns:
-        MarkdownReportResponse: Markdown 格式的完整报告
+        MarkdownReportResponse: Markdown Full report in format
 
     Raises:
-        HTTPException: 404 - 报告不存在
-        HTTPException: 500 - 报告生成失败（服务器内部错误）
+        HTTPException: 404 - Report not found
+        HTTPException: 500 - Report generation failed (internal server error)
     """
     service = HistoryService(db_manager)
 
@@ -976,7 +976,7 @@ def get_history_markdown(
             status_code=500,
             detail={
                 "error": "generation_failed",
-                "message": f"生成 Markdown 报告失败: {e.message}"
+                "message": f"Failed to generate Markdown report: {e.message}"
             }
         )
     except Exception as e:
@@ -985,7 +985,7 @@ def get_history_markdown(
             status_code=500,
             detail={
                 "error": "internal_error",
-                "message": f"获取 Markdown 报告失败: {str(e)}"
+                "message": f"Failed to get Markdown report: {str(e)}"
             }
         )
 
@@ -994,7 +994,7 @@ def get_history_markdown(
             status_code=404,
             detail={
                 "error": "not_found",
-                "message": f"未找到 id/query_id={record_id} 的分析记录"
+                "message": f"Not found id/query_id={record_id} analysis record"
             }
         )
 

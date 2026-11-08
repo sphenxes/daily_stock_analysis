@@ -3099,6 +3099,12 @@ class DataFetcherManager:
         cached_name = self._get_cached_stock_name(stock_code)
         if cached_name is not None:
             return cached_name
+        # fork: English name instead of a Chinese one (local/patch_english_names.py)
+        _fork_local = static_name or get_index_stock_name(stock_code) or ""
+        if any('\u4e00' <= ch <= '\u9fff' for ch in _fork_local):
+            _fork_en = _fork_english_name(stock_code)
+            if _fork_en:
+                return self._cache_stock_name(stock_code, _fork_en) or _fork_en
         
         if is_meaningful_stock_name(static_name, stock_code):
             return self._cache_stock_name(stock_code, static_name) or static_name
@@ -5013,3 +5019,27 @@ class DataFetcherManager:
         if last_error:
             logger.warning(f"[涨停池] 所有数据源均失败，最终错误: {last_error}")
         return []
+
+
+def _fork_english_name(stock_code: str):
+    """fork: English company name from Yahoo for HK / US / other suffixed tickers (None for A-shares)."""
+    code = (stock_code or "").strip().upper()
+    if code.startswith("HK") and code[2:].isdigit():
+        code = code[2:]
+    if code.endswith(".HK"):
+        code = code[:-3]
+    if code.isdigit() and len(code) <= 5:
+        sym = f"{int(code):04d}.HK"
+    elif code.isdigit():
+        return None  # A-share
+    else:
+        sym = code
+    try:
+        import yfinance as yf
+        info = yf.Ticker(sym).info or {}
+        name = (info.get("longName") or info.get("shortName") or "").strip()
+        if name and not any('\u4e00' <= ch <= '\u9fff' for ch in name):
+            return name
+    except Exception:
+        return None
+    return None

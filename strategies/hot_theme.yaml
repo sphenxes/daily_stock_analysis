@@ -1,8 +1,8 @@
 # Hot Theme Strategy / 热点题材
 
 name: hot_theme
-display_name: 热点题材
-description: 跟踪政策、产业和市场热点，判断题材强度、板块扩散和个股相对强弱。
+display_name: Hot Theme
+description: Tracks policy, industry and market hot spots to judge theme strength, sector spread and relative strength of individual stocks.
 category: framework
 core_rules: [2, 3, 5, 7]
 required_tools:

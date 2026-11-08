@@ -82,18 +82,18 @@ export interface ReportMeta {
   createdAt: string;
   currentPrice?: number;
   changePct?: number;
-  modelUsed?: string;  // 历史元数据快照，仅用于展示，不用于运行时模型选择
+  modelUsed?: string;  // Historical metadata snapshot, for display only, not used for runtime model selection
   marketPhaseSummary?: MarketPhaseSummary | null;
-  assetType?: 'stock' | 'index';  // 后端权威资产类型；index 用于隐藏 stock-only 自选操作
+  assetType?: 'stock' | 'index';  // Authoritative backend asset type; index is used to hide stock-only watchlist actions
 }
 
 /** Sentiment label */
 export type SentimentLabel =
-  | '极度悲观'
-  | '悲观'
-  | '中性'
-  | '乐观'
-  | '极度乐观'
+  | 'Extremely pessimistic'
+  | 'Pessimistic'
+  | 'Neutral'
+  | 'Optimistic'
+  | 'Extremely optimistic'
   | 'Very Bearish'
   | 'Bearish'
   | 'Neutral'
@@ -545,7 +545,7 @@ export interface HistoryItem {
   changePct?: number;
   volumeRatio?: number;
   turnoverRate?: number;
-  modelUsed?: string;  // 历史元数据快照，仅用于列表展示，不影响运行时调用与路由
+  modelUsed?: string;  // Historical metadata snapshot, for list display only, does not affect runtime calls or routing
   marketPhaseSummary?: MarketPhaseSummary | null;
   assetType?: 'stock' | 'index';
   createdAt: string;
@@ -643,11 +643,11 @@ export const getSentimentLabel = (score: number, language: ReportLanguage = 'zh'
     if (score <= 80) return '낙관';
     return '매우 낙관';
   }
-  if (score <= 20) return '极度悲观';
-  if (score <= 40) return '悲观';
-  if (score <= 60) return '中性';
-  if (score <= 80) return '乐观';
-  return '极度乐观';
+  if (score <= 20) return 'Extremely pessimistic';
+  if (score <= 40) return 'Pessimistic';
+  if (score <= 60) return 'Neutral';
+  if (score <= 80) return 'Optimistic';
+  return 'Extremely optimistic';
 };
 
 /** Get sentiment color by score */

@@ -1,8 +1,8 @@
 # Default Bull Trend Strategy / 默认多头趋势
 
 name: bull_trend
-display_name: 默认多头趋势
-description: 默认个股分析优先策略，识别多头排列、趋势延续与回踩低吸机会。
+display_name: Default Bull Trend
+description: Default priority strategy for single-stock analysis, identifying bullish alignment, trend continuation and pullback dip-buying opportunities.
 category: trend
 core_rules: [1, 2, 3]
 required_tools:

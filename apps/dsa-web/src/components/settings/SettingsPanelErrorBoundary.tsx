@@ -47,7 +47,7 @@ function getSafeErrorSummary(error: unknown) {
     ? error.message
     : typeof error === 'string'
       ? error
-      : '未知前端运行时异常';
+      : 'Unknown frontend runtime error';
   const normalized = rawMessage.replace(/\s+/g, ' ').trim() || '未知前端运行时异常';
   const sanitized = sanitizeUrlLikeText(normalized)
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [redacted]')
@@ -133,10 +133,10 @@ export const SettingsPanelErrorBoundary = (props: SettingsPanelErrorBoundaryProp
         errorSummaryPrefix: 'Error summary: ',
       }
     : {
-        loadFailedSuffix: '加载失败',
-        runtimeErrorMessage: '该设置区域发生前端运行时异常，页面其他设置仍可继续使用。',
-        defaultDiagnosticHint: '请补充 release 版本、运行环境和触发入口，便于定位问题。',
-        errorSummaryPrefix: '错误摘要：',
+        loadFailedSuffix: 'failed to load',
+        runtimeErrorMessage: 'A frontend runtime error occurred in this settings area; other settings on the page can still be used.',
+        defaultDiagnosticHint: 'Please add the release version, runtime environment and trigger entry point to help locate the issue.',
+        errorSummaryPrefix: 'Error summary:',
       };
 
   return <SettingsPanelErrorBoundaryImpl {...props} labels={labels} />;

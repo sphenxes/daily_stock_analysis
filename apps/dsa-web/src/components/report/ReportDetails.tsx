@@ -7,7 +7,7 @@ import { getReportText, normalizeReportLanguage } from '../../utils/reportLangua
 
 interface ReportDetailsProps {
   details?: ReportDetailsType;
-  recordId?: number;  // 分析历史记录主键 ID
+  recordId?: number;  // Primary key ID of the analysis history record
   language?: ReportLanguage;
 }
 
@@ -109,9 +109,9 @@ export const ReportDetails: React.FC<ReportDetailsProps> = ({
         </div>
       )}
 
-      {/* 折叠区域 */}
+      {/* collapsible section */}
       <div className="space-y-2">
-        {/* 原始分析结果 */}
+        {/* raw analysis result */}
         {details?.rawResult && (
           <div>
             <button
@@ -137,7 +137,7 @@ export const ReportDetails: React.FC<ReportDetailsProps> = ({
           </div>
         )}
 
-        {/* 分析快照 */}
+        {/* analysis snapshot */}
         {details?.contextSnapshot && (
           <div>
             <button

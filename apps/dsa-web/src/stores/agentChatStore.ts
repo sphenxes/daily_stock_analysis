@@ -339,8 +339,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
     };
     const skillNames = meta?.skillNames?.length
       ? meta.skillNames
-      : [meta?.skillName ?? '通用'];
-    const skillName = skillNames.join('、');
+      : [meta?.skillName ?? 'General'];
+    const skillName = skillNames.join(',');
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -373,8 +373,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
       let acceptedEvent: StreamAcceptedEvent | null = null;
       const currentProgressSteps: ProgressStep[] = [];
       const protocolError = (message: string) => createParsedApiError({
-        title: '请求未被接受',
-        message: 'Agent 没有确认接收本次问题，请保留当前内容后重试。',
+        title: 'Request not accepted',
+        message: 'Agent The Agent did not confirm receipt of this question. Please keep the current content and try again.',
         rawMessage: message,
         category: 'upstream_network',
       });
@@ -429,7 +429,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
           const failureEvent = event as unknown as StreamFailureEvent;
           throw getStreamFailureError(
             failureEvent,
-            '分析出错',
+            'Analysis error',
           );
         }
         if (!acceptedEvent) {
@@ -445,7 +445,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
           if (doneEvent.success === false) {
             throw getStreamFailureError(
               doneEvent,
-              '大模型调用出错，请检查 API Key 配置',
+              'LLM call failed, please check the API Key configuration',
             );
           }
           finalContent = doneEvent.content ?? '';
@@ -490,8 +490,8 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
 
       if (!receivedDoneEvent && !ac.signal.aborted) {
         throw createParsedApiError({
-          title: '回复未完整返回',
-          message: 'Agent 流式响应在完成前中断，请重试。',
+          title: 'Reply was not fully returned',
+          message: 'Agent The Agent streaming response was interrupted before completion. Please try again.',
           rawMessage: 'Agent stream ended before a done event was received.',
           category: 'upstream_network',
         });
@@ -507,7 +507,7 @@ export const useAgentChatStore = create<AgentChatState & AgentChatActions>((set,
             {
               id: (Date.now() + 1).toString(),
               role: 'assistant',
-              content: finalContent || '（无内容）',
+              content: finalContent || '(no content)',
               skills: payload.skills,
               skill: payload.skills?.[0],
               skillNames,

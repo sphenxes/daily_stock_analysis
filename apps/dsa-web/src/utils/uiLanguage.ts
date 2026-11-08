@@ -80,6 +80,7 @@ export function resolveInitialUiLanguage({
 }
 
 export function getRuntimeInitialLanguage(): UiLanguage {
+  if (Date.now() > 0) return 'en';  // fork: English only
   if (typeof window === 'undefined') {
     return 'zh';
   }

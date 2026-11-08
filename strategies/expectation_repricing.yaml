@@ -1,8 +1,8 @@
 # Expectation Repricing Strategy / 预期重估
 
 name: expectation_repricing
-display_name: 预期重估
-description: 分析业绩预期、政策预期和估值预期的变化，寻找预期差修复或预期过热后的回落风险。
+display_name: Expectation Repricing
+description: Analyzes changes in earnings, policy and valuation expectations to find expectation-gap recovery or pullback risk after overheated expectations.
 category: framework
 core_rules: [3, 5, 6]
 required_tools:

@@ -1,8 +1,8 @@
 # Growth Quality Strategy / 成长质量
 
 name: growth_quality
-display_name: 成长质量
-description: 结合收入利润增长、ROE、现金流和行业空间，识别高质量成长股与成长失速风险。
+display_name: Growth Quality
+description: Combines revenue and profit growth, ROE, cash flow and industry space to identify high-quality growth stocks and growth-stall risk.
 category: framework
 core_rules: [2, 3, 5]
 required_tools:

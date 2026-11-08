@@ -32,71 +32,71 @@ import { validateStockCode } from '../../utils/validation';
 import { Button, Card, Checkbox, Input, Select } from '../common';
 
 const SYMBOL_ALERT_TYPE_OPTIONS = [
-  { value: 'price_cross', label: '价格突破' },
-  { value: 'price_change_percent', label: '涨跌幅' },
-  { value: 'volume_spike', label: '成交量放大' },
-  { value: 'ma_price_cross', label: '价格均线穿越' },
-  { value: 'rsi_threshold', label: 'RSI 阈值' },
-  { value: 'macd_cross', label: 'MACD 金叉/死叉' },
-  { value: 'kdj_cross', label: 'KDJ 金叉/死叉' },
-  { value: 'cci_threshold', label: 'CCI 阈值' },
+  { value: 'price_cross', label: 'Price breakout' },
+  { value: 'price_change_percent', label: 'Price change %' },
+  { value: 'volume_spike', label: 'Volume spike' },
+  { value: 'ma_price_cross', label: 'Price/MA cross' },
+  { value: 'rsi_threshold', label: 'RSI threshold' },
+  { value: 'macd_cross', label: 'MACD golden cross/death cross' },
+  { value: 'kdj_cross', label: 'KDJ golden cross/death cross' },
+  { value: 'cci_threshold', label: 'CCI threshold' },
 ];
 
 const PORTFOLIO_ALERT_TYPE_OPTIONS = [
-  { value: 'portfolio_stop_loss', label: '组合止损' },
-  { value: 'portfolio_concentration', label: '组合集中度' },
-  { value: 'portfolio_drawdown', label: '组合回撤' },
-  { value: 'portfolio_price_stale', label: '组合价格状态' },
+  { value: 'portfolio_stop_loss', label: 'Portfolio stop-loss' },
+  { value: 'portfolio_concentration', label: 'Portfolio concentration' },
+  { value: 'portfolio_drawdown', label: 'Portfolio drawdown' },
+  { value: 'portfolio_price_stale', label: 'Portfolio price status' },
 ];
 
 const MARKET_ALERT_TYPE_OPTIONS = [
-  { value: 'market_light_status', label: '大盘红绿灯状态' },
-  { value: 'market_light_score_drop', label: '大盘红绿灯分数下降' },
+  { value: 'market_light_status', label: 'Market traffic-light status' },
+  { value: 'market_light_score_drop', label: 'Market traffic-light score drop' },
 ];
 
 const TARGET_SCOPE_OPTIONS = [
-  { value: 'single_symbol', label: '单标的' },
-  { value: 'watchlist', label: '自选股' },
-  { value: 'portfolio_holdings', label: '持仓标的' },
-  { value: 'portfolio_account', label: '持仓账户' },
-  { value: 'market', label: '大盘市场' },
+  { value: 'single_symbol', label: 'Single symbol' },
+  { value: 'watchlist', label: 'Watchlist' },
+  { value: 'portfolio_holdings', label: 'Portfolio holdings' },
+  { value: 'portfolio_account', label: 'Portfolio account' },
+  { value: 'market', label: 'Market' },
 ];
 
 const SEVERITY_OPTIONS = [
-  { value: 'info', label: '提示' },
-  { value: 'warning', label: '警告' },
-  { value: 'critical', label: '严重' },
+  { value: 'info', label: 'Info' },
+  { value: 'warning', label: 'Warning' },
+  { value: 'critical', label: 'Critical' },
 ];
 
 const PRICE_DIRECTION_OPTIONS = [
-  { value: 'above', label: '上破' },
-  { value: 'below', label: '下破' },
+  { value: 'above', label: 'Breaks above' },
+  { value: 'below', label: 'Breaks below' },
 ];
 
 const CHANGE_DIRECTION_OPTIONS = [
-  { value: 'up', label: '上涨达到' },
-  { value: 'down', label: '下跌达到' },
+  { value: 'up', label: 'Rises by' },
+  { value: 'down', label: 'Falls by' },
 ];
 
 const THRESHOLD_DIRECTION_OPTIONS = [
-  { value: 'above', label: '上穿' },
-  { value: 'below', label: '下穿' },
+  { value: 'above', label: 'Crosses above' },
+  { value: 'below', label: 'Crosses below' },
 ];
 
 const CROSS_DIRECTION_OPTIONS = [
-  { value: 'bullish_cross', label: '金叉' },
-  { value: 'bearish_cross', label: '死叉' },
+  { value: 'bullish_cross', label: 'Golden cross' },
+  { value: 'bearish_cross', label: 'Death cross' },
 ];
 
 const STOP_LOSS_MODE_OPTIONS = [
-  { value: 'near', label: '接近止损' },
-  { value: 'breach', label: '已触发止损' },
+  { value: 'near', label: 'Near stop-loss' },
+  { value: 'breach', label: 'Stop-loss triggered' },
 ];
 
 
 const MARKET_LIGHT_STATUS_OPTIONS: Array<{ value: MarketLightStatus; label: string }> = [
-  { value: 'red', label: '红灯' },
-  { value: 'yellow', label: '黄灯' },
+  { value: 'red', label: 'Red light' },
+  { value: 'yellow', label: 'Yellow light' },
 ];
 
 const MAX_REQUESTED_DAYS = 365;

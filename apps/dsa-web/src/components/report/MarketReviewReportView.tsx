@@ -69,10 +69,10 @@ const stripTopHeading = (markdown: string, title?: string): string => {
   const reportTitle = normalizeHeading(title || '');
   const genericTitles = new Set([
     'market review',
-    '大盘复盘',
-    '大盘复盘详情',
-    'a股市场复盘',
-    'a 股市场复盘',
+    'Market review',
+    'Market review details',
+    'aA-share market review',
+    'a A-share market review',
   ]);
 
   if (heading === reportTitle || genericTitles.has(heading)) {
@@ -107,7 +107,7 @@ const splitMarketReviewSections = (markdown: string): MarketReviewSection[] => {
   if (matches.length === 0) {
     return [{
       id: 'full-review',
-      title: '复盘正文',
+      title: 'Review text',
       content: markdown,
       icon: FileText,
     }];
@@ -117,7 +117,7 @@ const splitMarketReviewSections = (markdown: string): MarketReviewSection[] => {
   const sections: MarketReviewSection[] = intro
     ? [{
         id: 'overview',
-        title: '复盘概览',
+        title: 'Review overview',
         content: intro,
         icon: FileText,
       }]
@@ -281,27 +281,27 @@ const MARKET_REVIEW_TEXT: Record<ReportLanguage, {
   lagging: string;
 }> = {
   zh: {
-    reviewSummary: '复盘摘要',
-    noReviewSummary: '暂无摘要',
-    noSentimentScore: '暂无评分',
-    rotationAndFunds: '轮动与资金',
-    noRotationView: '暂无轮动观点',
-    riskAndWatch: '风险与观察',
-    noRiskWatch: '暂无观察重点',
-    structuredMarketData: '结构化大盘数据',
-    noBreadthData: '暂无数据',
-    advancers: '上涨家数',
-    decliners: '下跌家数',
-    limitUpDown: '涨停/跌停',
-    turnover: '成交额',
-    index: '指数',
-    last: '最新',
-    change: '涨跌幅',
-    highLow: '高/低',
-    industryBoards: '行业板块',
-    conceptBoards: '概念板块',
-    leading: '领涨',
-    lagging: '领跌',
+    reviewSummary: 'Review summary',
+    noReviewSummary: 'No summary yet',
+    noSentimentScore: 'No score yet',
+    rotationAndFunds: 'Rotation and funds',
+    noRotationView: 'No rotation view yet',
+    riskAndWatch: 'Risks and watchpoints',
+    noRiskWatch: 'No watchpoints yet',
+    structuredMarketData: 'Structured market data',
+    noBreadthData: 'No data yet',
+    advancers: 'Advancers',
+    decliners: 'Decliners',
+    limitUpDown: 'Limit-up/limit-down',
+    turnover: 'Turnover',
+    index: 'Index',
+    last: 'Last',
+    change: 'Price change %',
+    highLow: 'High/Low',
+    industryBoards: 'Industry sectors',
+    conceptBoards: 'Concept sectors',
+    leading: 'Leaders',
+    lagging: 'Laggards',
   },
   en: {
     reviewSummary: 'Review Summary',

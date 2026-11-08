@@ -8,10 +8,10 @@ import { normalizeReportLanguage } from './reportLanguage';
 
 const REQUEST_PHASE_LABELS: Record<ReportLanguage, Record<AnalysisPhase, string>> = {
   zh: {
-    auto: '自动阶段',
-    premarket: '盘前',
-    intraday: '盘中',
-    postmarket: '盘后',
+    auto: 'Auto phase',
+    premarket: 'Pre-market',
+    intraday: 'Intraday',
+    postmarket: 'After-hours',
   },
   en: {
     auto: 'Auto',
@@ -29,13 +29,13 @@ const REQUEST_PHASE_LABELS: Record<ReportLanguage, Record<AnalysisPhase, string>
 
 const MARKET_PHASE_LABELS: Record<ReportLanguage, Record<MarketPhaseValue, string>> = {
   zh: {
-    premarket: '盘前',
-    intraday: '盘中',
-    lunch_break: '午间休市',
-    closing_auction: '临近收盘',
-    postmarket: '盘后',
-    non_trading: '非交易日',
-    unknown: '阶段未知',
+    premarket: 'Pre-market',
+    intraday: 'Intraday',
+    lunch_break: 'Midday break',
+    closing_auction: 'Near close',
+    postmarket: 'After-hours',
+    non_trading: 'Non-trading day',
+    unknown: 'Phase unknown',
   },
   en: {
     premarket: 'Pre-market',
@@ -59,9 +59,9 @@ const MARKET_PHASE_LABELS: Record<ReportLanguage, Record<MarketPhaseValue, strin
 
 const TEXT = {
   zh: {
-    requestPrefix: '请求阶段',
-    finalPrefix: '市场阶段',
-    partialBar: '日线未完成',
+    requestPrefix: 'Request phase',
+    finalPrefix: 'Market phase',
+    partialBar: 'Daily bar incomplete',
   },
   en: {
     requestPrefix: 'Requested phase',

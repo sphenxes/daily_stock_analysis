@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
 ===================================
-A股自选股智能分析系统 - 异步任务队列
+A-share watchlist smart analysis system - async task queue
 ===================================
 
-职责：
-1. 管理异步分析任务的生命周期
-2. 防止相同股票代码重复提交
-3. 提供 SSE 事件广播机制
-4. 任务完成后持久化到数据库
+Responsibilities:
+1. Manage the lifecycle of async analysis tasks
+2. Prevent duplicate submission of the same stock code
+3. Provide an SSE event broadcast mechanism
+4. Persist to the database after a task completes
 """
 
 from __future__ import annotations
@@ -196,27 +196,27 @@ class TaskInfo:
 
 class DuplicateTaskError(Exception):
     """
-    重复提交异常
+    Duplicate submission error
     
-    当股票已在分析中时抛出此异常
+    Raised when the stock is already being analyzed
     """
     def __init__(self, stock_code: str, existing_task_id: str):
         self.stock_code = stock_code
         self.existing_task_id = existing_task_id
-        super().__init__(f"股票 {stock_code} 正在分析中 (task_id: {existing_task_id})")
+        super().__init__(f"Stock {stock_code} is being analyzed (task_id: {existing_task_id})")
 
 
 class AnalysisTaskQueue:
     """
-    异步分析任务队列
+    Async analysis task queue
     
-    单例模式，全局唯一实例
+    Singleton, one global instance
     
-    特性：
-    1. 防止相同股票代码重复提交
-    2. 线程池执行分析任务
-    3. SSE 事件广播机制
-    4. 任务完成后自动持久化
+    Features:
+    1. Prevent duplicate submission of the same stock code
+    2. Thread pool runs analysis tasks
+    3. SSE Event broadcast mechanism
+    4. Automatic persistence after a task completes
     """
     
     _instance: Optional['AnalysisTaskQueue'] = None
@@ -261,7 +261,7 @@ class AnalysisTaskQueue:
     
     @property
     def executor(self) -> ThreadPoolExecutor:
-        """懒加载线程池"""
+        """Lazy-loaded thread pool"""
         if self._executor is None:
             self._executor = ThreadPoolExecutor(
                 max_workers=self._max_workers,
@@ -314,7 +314,7 @@ class AnalysisTaskQueue:
             if self._has_inflight_tasks_locked():
                 if log:
                     logger.info(
-                        "[TaskQueue] 最大并发调整延后: 当前繁忙 (%s -> %s)",
+                        "[TaskQueue] Max concurrency change deferred: currently busy (%s -> %s)",
                         previous,
                         target,
                     )
@@ -335,13 +335,13 @@ class AnalysisTaskQueue:
     
     def is_analyzing(self, stock_code: str) -> bool:
         """
-        检查股票是否正在分析中
+        Check whether the stock is being analyzed
         
         Args:
-            stock_code: 股票代码
+            stock_code: Stock code
             
         Returns:
-            True 表示正在分析中
+            True means it is being analyzed
         """
         dedupe_key = _dedupe_stock_code_key(stock_code)
         with self._data_lock:
@@ -349,13 +349,13 @@ class AnalysisTaskQueue:
     
     def get_analyzing_task_id(self, stock_code: str) -> Optional[str]:
         """
-        获取正在分析该股票的任务 ID
+        Get the ID of the task analyzing the stock
         
         Args:
-            stock_code: 股票代码
+            stock_code: Stock code
             
         Returns:
-            任务 ID，如果没有则返回 None
+            Task ID, or None if there is none
         """
         dedupe_key = _dedupe_stock_code_key(stock_code)
         with self._data_lock:
@@ -414,7 +414,7 @@ class AnalysisTaskQueue:
         """
         stock_code = resolve_index_stock_code_for_analysis(stock_code)
         if not stock_code:
-            raise ValueError("股票代码不能为空或仅包含空白字符")
+            raise ValueError("Stock code must not be empty or whitespace only")
 
         accepted, duplicates = self.submit_tasks_batch(
             [stock_code],
@@ -506,7 +506,7 @@ class AnalysisTaskQueue:
                     stock_code=stock_code,
                     stock_name=stock_name,
                     status=TaskStatus.PENDING,
-                    message="任务已加入队列",
+                    message="Task added to the queue",
                     report_type=report_type,
                     analysis_phase=analysis_phase or "auto",
                     original_query=original_query,
@@ -559,7 +559,7 @@ class AnalysisTaskQueue:
         stock_code: str,
         stock_name: Optional[str] = None,
         report_type: str = "detailed",
-        message: Optional[str] = "任务已加入队列",
+        message: Optional[str] = "Task added to the queue",
         task_id: Optional[str] = None,
         trace_id: Optional[str] = None,
         region: Optional[str] = None,
@@ -584,7 +584,7 @@ class AnalysisTaskQueue:
 
         with self._data_lock:
             if task_id in self._tasks:
-                raise ValueError(f"任务 ID 已存在: {task_id}")
+                raise ValueError(f"Task ID already exists: {task_id}")
             self._tasks[task_id] = task_info
             try:
                 future = self.executor.submit(self._execute_background_task, task_id, run_task)
@@ -598,7 +598,7 @@ class AnalysisTaskQueue:
         return task_info.copy()
 
     def _rollback_submitted_tasks_locked(self, task_ids: List[str]) -> None:
-        """回滚当前批次已创建但尚未稳定返回给调用方的任务。"""
+        """Roll back tasks of the current batch that were created but not yet reliably returned to the caller."""
         for task_id in task_ids:
             future = self._futures.pop(task_id, None)
             if future is not None:
@@ -617,13 +617,13 @@ class AnalysisTaskQueue:
     
     def get_task(self, task_id: str) -> Optional[TaskInfo]:
         """
-        获取任务信息
+        Get task info
         
         Args:
-            task_id: 任务 ID
+            task_id: Task ID
             
         Returns:
-            TaskInfo 或 None
+            TaskInfo or None
         """
         with self._data_lock:
             task = self._tasks.get(task_id)
@@ -669,10 +669,10 @@ class AnalysisTaskQueue:
     
     def list_pending_tasks(self) -> List[TaskInfo]:
         """
-        获取所有进行中的任务（pending + processing）
+        Get all in-progress tasks (pending + processing)
         
         Returns:
-            任务列表（副本）
+            Task list (copy)
         """
         with self._data_lock:
             return [
@@ -682,13 +682,13 @@ class AnalysisTaskQueue:
     
     def list_all_tasks(self, limit: int = 50) -> List[TaskInfo]:
         """
-        获取所有任务（按创建时间倒序）
+        Get all tasks (newest first)
         
         Args:
-            limit: 返回数量限制
+            limit: Limit on the number returned
             
         Returns:
-            任务列表（副本）
+            Task list (copy)
         """
         with self._data_lock:
             tasks = sorted(
@@ -700,10 +700,10 @@ class AnalysisTaskQueue:
     
     def get_task_stats(self) -> Dict[str, int]:
         """
-        获取任务统计信息
+        Get task statistics
         
         Returns:
-            统计信息字典
+            Statistics dict
         """
         with self._data_lock:
             stats = {
@@ -767,17 +767,17 @@ class AnalysisTaskQueue:
         analysis_target: Optional[Any] = None,
     ) -> Optional[Dict[str, Any]]:
         """
-        执行分析任务（在线程池中运行）
+        Run an analysis task (runs in the thread pool)
         
         Args:
-            task_id: 任务 ID
-            stock_code: 股票代码
-            report_type: 报告类型
-            force_refresh: 是否强制刷新
-            analysis_target: 可选的结构化分析目标（指数目标透传到 pipeline）
+            task_id: Task ID
+            stock_code: Stock code
+            report_type: Report type
+            force_refresh: Whether to force a refresh
+            analysis_target: Optional structured analysis target (index target passed through to the pipeline)
             
         Returns:
-            分析结果字典
+            Analysis result dict
         """
         # 更新状态为处理中
         with self._data_lock:
@@ -790,7 +790,7 @@ class AnalysisTaskQueue:
             portfolio_context = dict(task.portfolio_context) if isinstance(task.portfolio_context, dict) else None
             task.status = TaskStatus.PROCESSING
             task.started_at = datetime.now()
-            task.message = "正在分析中..."
+            task.message = "Analyzing..."
             task.progress = 10
         
         self._broadcast_event("task_started", task.to_dict())
@@ -842,7 +842,7 @@ class AnalysisTaskQueue:
                         task.progress = 100
                         task.completed_at = datetime.now()
                         task.result = result
-                        task.message = "分析完成"
+                        task.message = "Analysis complete"
                         task.stock_name = result.get("stock_name", task.stock_name)
                         
                         # 从分析中集合移除（使用 submit 时固化的 key，避免不一致残留）
@@ -862,7 +862,7 @@ class AnalysisTaskQueue:
                 return result
             else:
                 # 分析返回空结果
-                raise Exception(service.last_error or "分析返回空结果")
+                raise Exception(service.last_error or "Analysis returned an empty result")
                 
         except Exception as e:
             if "diag_token" in locals():
@@ -876,7 +876,7 @@ class AnalysisTaskQueue:
                     task.status = TaskStatus.FAILED
                     task.completed_at = datetime.now()
                     task.error = error_msg[:200]  # 限制错误信息长度
-                    task.message = f"分析失败: {error_msg[:50]}"
+                    task.message = f"Analysis failed: {error_msg[:50]}"
                     
                     # 从分析中集合移除（使用 submit 时固化的 key，避免不一致残留）
                     dedupe_key = task.dedupe_key or _dedupe_task_key(
@@ -899,14 +899,14 @@ class AnalysisTaskQueue:
         run_task: Callable[[], Optional[Dict[str, Any]]],
     ) -> Optional[Dict[str, Any]]:
         """
-        执行通用后台任务（支持自定义运行逻辑）
+        Run a generic background task (supports custom run logic)
 
         Args:
-            task_id: 任务 ID
-            run_task: 任务执行函数
+            task_id: Task ID
+            run_task: Task execution function
 
         Returns:
-            任务执行结果字典（可选）
+            Task result dict (optional)
         """
         with self._data_lock:
             task = self._tasks.get(task_id)
@@ -916,7 +916,7 @@ class AnalysisTaskQueue:
             trace_id = task.trace_id or task_id
             task.status = TaskStatus.PROCESSING
             task.started_at = datetime.now()
-            task.message = "任务执行中"
+            task.message = "Task running"
             task.progress = 10
             self._broadcast_event("task_started", task.to_dict())
 
@@ -936,7 +936,7 @@ class AnalysisTaskQueue:
             finally:
                 reset_run_diagnostic_context(diag_token)
             if result is None:
-                raise RuntimeError("任务返回空结果，未生成可持久化内容")
+                raise RuntimeError("Task returned an empty result; no persistable content was generated")
 
             with self._data_lock:
                 task = self._tasks.get(task_id)
@@ -945,7 +945,7 @@ class AnalysisTaskQueue:
                     task.progress = 100
                     task.completed_at = datetime.now()
                     task.result = result
-                    task.message = "任务执行完成"
+                    task.message = "Task completed"
 
             self._broadcast_event("task_completed", task.to_dict())
             logger.info(f"[TaskQueue] 自定义任务完成: {task_id}")
@@ -956,7 +956,7 @@ class AnalysisTaskQueue:
         except Exception as e:  # pragma: no cover - behavior verified in downstream tests
             error_msg = str(e)
             logger.error(
-                f"[TaskQueue] 自定义任务失败: {task_id}, 错误: {error_msg}"
+                f"[TaskQueue] Custom task failed: {task_id}, Error: {error_msg}"
             )
 
             with self._data_lock:
@@ -965,7 +965,7 @@ class AnalysisTaskQueue:
                     task.status = TaskStatus.FAILED
                     task.completed_at = datetime.now()
                     task.error = error_msg[:200]
-                    task.message = f"任务失败: {error_msg[:80]}"
+                    task.message = f"Task failed: {error_msg[:80]}"
 
             if task:
                 self._broadcast_event("task_failed", task.to_dict())
@@ -975,12 +975,12 @@ class AnalysisTaskQueue:
     
     def _cleanup_old_tasks(self) -> int:
         """
-        清理过期的已完成任务
+        Clean up expired completed tasks
         
-        保留最近 _max_history 个任务
+        Keep the most recent _max_history tasks
         
         Returns:
-            清理的任务数量
+            Number of tasks cleaned up
         """
         with self._data_lock:
             if len(self._tasks) <= self._max_history:
@@ -1011,10 +1011,10 @@ class AnalysisTaskQueue:
     
     def subscribe(self, queue: 'AsyncQueue') -> None:
         """
-        订阅任务事件
+        Subscribe to task events
         
         Args:
-            queue: asyncio.Queue 实例，用于接收事件
+            queue: asyncio.Queue instance, used to receive events
         """
         with self._subscribers_lock:
             self._subscribers.append(queue)
@@ -1031,10 +1031,10 @@ class AnalysisTaskQueue:
     
     def unsubscribe(self, queue: 'AsyncQueue') -> None:
         """
-        取消订阅任务事件
+        Unsubscribe from task events
         
         Args:
-            queue: 要取消订阅的 asyncio.Queue 实例
+            queue: asyncio.Queue instance to unsubscribe
         """
         with self._subscribers_lock:
             if queue in self._subscribers:
@@ -1043,13 +1043,13 @@ class AnalysisTaskQueue:
     
     def _broadcast_event(self, event_type: str, data: Dict[str, Any]) -> None:
         """
-        广播事件到所有订阅者
+        Broadcast an event to all subscribers
         
-        使用 call_soon_threadsafe 确保跨线程安全
+        Use call_soon_threadsafe to ensure cross-thread safety
         
         Args:
-            event_type: 事件类型
-            data: 事件数据
+            event_type: Event type
+            data: Event data
         """
         event = {"type": event_type, "data": data}
         
@@ -1078,7 +1078,7 @@ class AnalysisTaskQueue:
     # ========== 清理方法 ==========
     
     def shutdown(self) -> None:
-        """关闭任务队列"""
+        """Shut down the task queue"""
         if self._executor:
             self._executor.shutdown(wait=True)
             self._executor = None
@@ -1089,10 +1089,10 @@ class AnalysisTaskQueue:
 
 def get_task_queue() -> AnalysisTaskQueue:
     """
-    获取任务队列单例
+    Get the task queue singleton
     
     Returns:
-        AnalysisTaskQueue 实例
+        AnalysisTaskQueue instance
     """
     queue = AnalysisTaskQueue()
     try:
