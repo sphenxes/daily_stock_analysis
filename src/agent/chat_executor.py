@@ -160,7 +160,7 @@ class AgentChatExecutor:
             total_tokens = int(backend_result.usage.get("total_tokens") or 0)
         result = AgentResult(
             success=backend_result.success,
-            content=backend_result.final_answer,
+            content=_fork_strip_cjk(backend_result.final_answer),  # fork: English only
             dashboard=None,
             tool_calls_log=backend_result.tool_calls_log,
             total_steps=backend_result.total_steps,
@@ -203,3 +203,20 @@ class AgentChatExecutor:
             else:
                 conversation_manager.add_message(turn.session_id, "assistant", failure_note)
         return result
+
+
+def _fork_strip_cjk(text):
+    """fork (local/patch_chat_english.py): drop Chinese labels the model copies next to their English
+    meaning, e.g. "Weak Bearish (弱势空头)" / "the "回踩不破" (pullback) zone". Only for answers that are
+    mostly English (< 10 % CJK), so a genuinely Chinese answer is left alone."""
+    import re as _re
+    if not text:
+        return text
+    cjk = _re.findall(r"[一-鿿]", text)
+    if not cjk or len(cjk) > 0.10 * len(text):
+        return text
+    out = _re.sub(r"[ \t]*[（(][^()（）\n]*[一-鿿][^()（）\n]*[)）]", "", text)
+    out = _re.sub(r"[\"“「『][^\"”」』\n]*[一-鿿][^\"”」』\n]*[\"”」』][ \t]*", "", out)
+    out = _re.sub(r"[ \t]*[一-鿿　-〿＀-￯]+[ \t]*", " ", out)
+    out = _re.sub(r"[ \t]{2,}", " ", out)
+    return out

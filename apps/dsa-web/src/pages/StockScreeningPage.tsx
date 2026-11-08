@@ -80,7 +80,7 @@ const formatRunCreatedAt = (value: string | null | undefined) => {
   if (Number.isNaN(parsed.getTime())) {
     return value;
   }
-  return parsed.toLocaleString('zh-CN', {
+  return parsed.toLocaleString('en-GB', {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -547,7 +547,7 @@ const getRouteTimeLabel = (item: ScreeningHotspotDetail['route'][number]) => {
   }
   const parsed = new Date(rawTime);
   if (!Number.isNaN(parsed.getTime())) {
-    return parsed.toLocaleString('zh-CN', {
+    return parsed.toLocaleString('en-GB', {
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
@@ -779,7 +779,7 @@ const formatHotspotUpdatedAt = (value: string | null) => {
   if (Number.isNaN(parsed.getTime())) {
     return value;
   }
-  return parsed.toLocaleString('zh-CN', {
+  return parsed.toLocaleString('en-GB', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

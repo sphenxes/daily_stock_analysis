@@ -111,8 +111,8 @@ def object_mentions(text: str, registry: IndexRegistry, lookup: dict) -> tuple[O
     return tuple(sorted(mentions, key=lambda item: (item.start, item.end)))
 
 
-_OPERATIONS = re.compile(r"换成|改看|切换到|分析|看看|研究|诊断|看")
-_SWITCHES = {"换成", "改看", "切换到"}
+_OPERATIONS = re.compile(r"换成|改看|切换到|分析|看看|研究|诊断|看|(?i:\banaly[sz]e\b|\blook\s+at\b|\bcheck\b|\breview\b|\bevaluate\b|\bassess\b|\bresearch\b|\bdiagnose\b|\bswitch\s+to\b|\bchange\s+to\b)")  # fork: English verbs
+_SWITCHES = {"换成", "改看", "切换到", "switch to", "change to", "Switch to", "Change to"}  # fork
 _CLAUSE = re.compile(r"[，。！？!?；;,\n]")
 _ASIDE = re.compile(r"[，。！？!?；;,\n]|顺带|顺便|另外|然后|并(?:且)?(?:比较|对比)")
 _OBJECT_QUESTION = re.compile(r"\s*(?:现在|目前|当前)?(?:还)?(?:(?:能|可以|适合|值得)(?:买|卖|持有|投资)|(?:有)?什么|怎么样|如何)")
@@ -122,9 +122,9 @@ def _qualification(text: str, operation) -> tuple[str, str]:
     boundaries = list(_CLAUSE.finditer(text[:operation.start()]))
     left = boundaries[-1].end() if boundaries else 0
     prefix = text[left:operation.start()]
-    if re.search(r"(?:不要|别|不想|不必|不用|无需|禁止)[^，。！？!?；;,\n]*$", prefix):
+    if re.search(r"(?:不要|别|不想|不必|不用|无需|禁止|(?i:\bdon[’']?t\b|\bdo\s+not\b|\bnever\b))[^，。！？!?；;,\n]*$", prefix):  # fork: English
         return "denied", prefix
-    if re.search(r"是否|要不要|能否|可否|如果|假如|假设|(?:^|\s)若", prefix):
+    if re.search(r"是否|要不要|能否|可否|如果|假如|假设|(?:^|\s)若|(?i:\bif\b|\bwhether\b)", prefix):  # fork: English
         return "uncertain", prefix
     # A comma separates an antecedent from its adjacent consequent, not two
     # independent requests. A sentence/semicolon still ends that relation.
@@ -153,7 +153,7 @@ def _target(text: str, operation, mentions) -> tuple[Optional[ObjectMention], bo
     if not targets:
         return None, False
     first = targets[0].start
-    if not re.fullmatch(r"\s*(?:一下子|一下|下)?\s*[:：（）]*(?:(?:股票|指数|标的)\s*)?", text[start:first]):
+    if not re.fullmatch(r"\s*(?:一下子|一下|下)?\s*[:：（）]*(?:(?:股票|指数|标的)\s*)?(?i:(?:the|stock|shares|share|of|company|ticker|index)\s+)*", text[start:first]):  # fork: English fillers
         return None, False
     identities = {item.identity for item in targets}
     if None in identities or len(identities) != 1 or re.search(r"或者|或|还是", text[start:end]):

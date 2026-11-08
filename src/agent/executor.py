@@ -467,6 +467,7 @@ def _build_language_section(report_language: str, *, chat_mode: bool = False) ->
 
 - Reply in English.
 - If you output JSON, keep the keys unchanged and write every human-readable value in English.
+- Never write Chinese characters. Strategy rules and tool results may contain Chinese terms or labels (e.g. 弱势多头): translate them into plain English (e.g. pullback holds support, do not chase) instead of quoting them.
 """
         return """
 ## 输出语言
@@ -482,6 +483,7 @@ def _build_language_section(report_language: str, *, chat_mode: bool = False) ->
 - Keep every JSON key unchanged.
 - `decision_type` must remain `buy|hold|sell`.
 - All human-readable JSON values must be written in English.
+- Never write Chinese characters. Strategy rules and tool results may contain Chinese terms or labels (e.g. 弱势多头): translate them into plain English (e.g. pullback holds support, do not chase) instead of quoting them.
 - This includes `stock_name`, `trend_prediction`, `operation_advice`, `confidence_level`, all dashboard text, checklist items, and summaries.
 """
 
