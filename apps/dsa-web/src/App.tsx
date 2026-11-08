@@ -115,7 +115,7 @@ const App: React.FC = () => {
           element: <AppContent />,
           children: routeChildren,
         },
-      ]),
+      ], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' }),
     [],
   );
 
