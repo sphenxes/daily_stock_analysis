@@ -266,3 +266,34 @@ def decide_chat_object(message: str, current: Optional[StockIdentity], registry:
     ):
         return ObjectDecision("clarify")
     return ObjectDecision("maintain")
+
+
+# ---- fork (local/patch_chat_english.py section 4, 2026-11-19): English questions name the stock anywhere ----
+_fork_upstream_decide_chat_object = decide_chat_object
+_FORK_CJK = re.compile(r"[㐀-鿿豈-﫿]")
+_FORK_NOISE = frozenset({
+    "I", "A", "AI", "VS", "P", "E", "PS", "PEG", "CEO", "CFO", "CTO", "EV", "GDP", "CPI", "PPI", "FED",
+    "FOMC", "US", "UK", "EU", "OK", "ATH", "ROIC", "SMA", "EMA", "MA", "IT", "Q", "TA", "FA", "DD",
+    "YES", "NO", "LOL", "IMO", "FYI", "ASAP", "NYSE", "LSE", "SEC", "ESG", "AGM", "ADR", "NASDAQ",
+})
+_FORK_NEG = re.compile(r"(?i)\b(?:don[’']?t|do\s+not|never|not)\b")
+
+
+def decide_chat_object(message, current, registry, lookup):  # noqa: F811 - fork wrapper
+    decision = _fork_upstream_decide_chat_object(message, current, registry, lookup)
+    if decision.kind not in ("maintain", "clarify"):
+        return decision
+    text = unicodedata.normalize("NFKC", message or "")
+    if not text.strip() or _FORK_CJK.search(text):
+        return decision
+    real = [m for m in object_mentions(text, registry, lookup)
+            if m.kind == "code" and m.identity is not None and m.raw.upper() not in _FORK_NOISE]
+    if len({m.identity for m in real}) != 1:
+        return decision
+    target = real[0]
+    clause_start = max((b.end() for b in _CLAUSE.finditer(text[:target.start])), default=0)
+    if _FORK_NEG.search(text[clause_start:target.start]):
+        return decision
+    if current is not None and target.identity == current:
+        return ObjectDecision("maintain")
+    return ObjectDecision("confirm", target=target, changes_target=True)
