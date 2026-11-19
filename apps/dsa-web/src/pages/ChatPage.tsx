@@ -633,6 +633,13 @@ const ChatPage: React.FC = () => {
     });
   };
 
+  // fork (local/patch_chat_layout.py): one AI answer full-window in a new tab (pages/ChatReplyView.tsx)
+  const openReplyInNewWindow = (msgId: string, answerOrdinal: number) => {
+    if (!sessionId) return;
+    const query = new URLSearchParams({ session: String(sessionId), id: String(msgId), n: String(answerOrdinal) });
+    window.open(`${import.meta.env.BASE_URL}chat/view?${query.toString()}`, '_blank', 'noopener');
+  };
+
   const copyMessageToClipboard = async (msgId: string, content: string) => {
     try {
       await navigator.clipboard.writeText(content);
@@ -1129,7 +1136,7 @@ const ChatPage: React.FC = () => {
                 />
               </div>
             ) : (
-              messages.map((msg) => {
+              messages.map((msg, msgIndex) => {
                 const skillLabel = getMessageSkillLabel(msg);
                 return (
                 <div
@@ -1146,7 +1153,8 @@ const ChatPage: React.FC = () => {
                   </div>
                   <div
                     className={cn(
-                      'group/message min-w-0 w-fit max-w-[min(100%,48rem)] overflow-hidden px-5 py-3.5 transition-colors',
+                      'group/message min-w-0 w-fit overflow-hidden px-5 py-3.5 transition-colors',
+                      msg.role === 'user' ? 'max-w-[min(100%,48rem)]' : 'max-w-full', // fork: full-width answers
                       msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'
                     )}
                   >
@@ -1182,7 +1190,16 @@ const ChatPage: React.FC = () => {
                       renderThinkingDetails(msg.thinkingSteps)}
                     {msg.role === 'assistant' ? (
                       <div className="relative">
-                        <div className="chat-message-actions">
+                        <div className="chat-message-actions fork-static">
+                          <button
+                            type="button"
+                            onClick={() => openReplyInNewWindow(msg.id, messages.slice(0, msgIndex).filter((m) => m.role === 'assistant').length)}
+                            className="chat-copy-btn"
+                            aria-label="Open this answer in a new window"
+                            title="Open this answer in a new window"
+                          >
+                            ⤢ New window
+                          </button>
                           <button
                             type="button"
                             onClick={() => copyMessageToClipboard(msg.id, msg.content)}
@@ -1200,7 +1217,7 @@ const ChatPage: React.FC = () => {
                             Export
                           </button>
                         </div>
-                        <div className="chat-prose pr-20 sm:pr-24">
+                        <div className="chat-prose">
                           <Markdown remarkPlugins={[remarkGfm]}>
                             {msg.content}
                           </Markdown>
@@ -1337,6 +1354,7 @@ const ChatPage: React.FC = () => {
                   className="rounded-xl px-3 py-2 text-xs shadow-none"
                 />
               ) : null}
+              {(mobileSkillPickerOpen || skills.length === 0) && ( /* fork: folded with the strategies */
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/6 bg-surface/25 px-3 py-2">
                 <label
                   className={cn(
@@ -1364,6 +1382,7 @@ const ChatPage: React.FC = () => {
                       : 'Not enabled'}
                 </span>
               </div>
+              )}
               {contextCompressionError ? (
                 <InlineAlert
                   variant="danger"
@@ -1376,7 +1395,7 @@ const ChatPage: React.FC = () => {
                 <div className="space-y-2">
                   <button
                     type="button"
-                    className="home-surface-button flex h-10 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm text-foreground md:hidden"
+                    className="home-surface-button fork-strategy-toggle flex h-10 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm text-foreground"
                     aria-label={mobileSkillPickerOpen ? 'Collapse strategy selection' : 'Expand strategy selection'}
                     aria-expanded={mobileSkillPickerOpen}
                     aria-controls="chat-skill-picker-panel"
@@ -1400,7 +1419,7 @@ const ChatPage: React.FC = () => {
                     data-testid="chat-skill-picker-panel"
                     className={cn(
                       mobileSkillPickerOpen ? 'flex' : 'hidden',
-                      'max-h-40 flex-wrap items-start gap-x-5 gap-y-2 overflow-y-auto rounded-xl border border-white/6 bg-surface/25 px-3 py-2 md:flex md:max-h-none md:overflow-visible md:border-0 md:bg-transparent md:p-0',
+                      'max-h-56 flex-wrap items-start gap-x-5 gap-y-2 overflow-y-auto rounded-xl border border-white/6 bg-surface/25 px-3 py-2', // fork: collapsed on desktop too
                     )}
                   >
                     <span className="text-xs text-muted-text font-medium uppercase tracking-wider flex-shrink-0 mt-1">
@@ -1458,6 +1477,7 @@ const ChatPage: React.FC = () => {
                 </div>
               )}
 
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{/* fork: one line */}
             <div className="text-xs text-muted-text" aria-label={t('chat.currentObjectLabel')}>
               {activeStockContext
                 ? t('chat.currentObject', { object: `${activeStockContext.stock_name ? `${activeStockContext.stock_name} · ` : ''}${activeStockContext.stock_code}` })
@@ -1480,6 +1500,7 @@ const ChatPage: React.FC = () => {
                 )}
               </div>
             )}
+            </div>
 
               <div className="flex items-end gap-3">
                 <textarea

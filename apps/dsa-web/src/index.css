@@ -1502,6 +1502,15 @@ textarea {
   }
 }
 
+/* fork (local/patch_chat_layout.py): answer toolbar in normal flow, always visible */
+.chat-message-actions.fork-static {
+  position: static;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .chat-copy-btn:hover {
   background: var(--home-action-ai-hover-bg);
 }

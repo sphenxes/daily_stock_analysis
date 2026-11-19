@@ -24,6 +24,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const ChatPage = lazy(() => import('./pages/ChatPage'));
+const ChatReplyView = lazy(() => import('./pages/ChatReplyView')); // fork: answer in a new window
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
 const DecisionSignalsPage = lazy(() => import('./pages/DecisionSignalsPage'));
 const AlertsPage = lazy(() => import('./pages/AlertsPage'));
@@ -90,6 +91,7 @@ const AppContent: React.FC = () => {
 const routeChildren = [
   { path: '/', element: <HomePage /> },
   { path: '/chat', element: <ChatPage /> },
+  { path: '/chat/view', element: <ChatReplyView /> }, // fork
   { path: '/portfolio', element: <PortfolioPage /> },
   { path: '/decision-signals', element: <DecisionSignalsPage /> },
   { path: '/screening', element: <StockScreeningPage /> },
