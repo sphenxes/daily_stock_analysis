@@ -664,7 +664,7 @@ class StockAnalysisPipeline:
             if not is_index and realtime_quote is None and not locals().get("historical_bars"):
                 self.fork_unknown_ticker = (
                     f"Unknown ticker '{code}': no price data found. Check the symbol "
-                    f"(e.g. ORCL for Oracle, NKE for Nike). No AI call was made."
+                    f"(e.g. ORCL for Oracle, NKE for Nike). No AI report was made for it."
                 )
                 logger.warning(f"[fork] {self.fork_unknown_ticker}")
                 self._emit_progress(20, self.fork_unknown_ticker)
