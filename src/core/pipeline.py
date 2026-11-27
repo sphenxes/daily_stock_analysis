@@ -658,6 +658,18 @@ class StockAnalysisPipeline:
             except Exception as e:
                 logger.warning(f"{stock_name}({code}) 趋势分析失败: {e}", exc_info=True)
 
+            # Fork patch_unknown_ticker (2026-11-27): no live quote AND no price history = unknown
+            # ticker (e.g. the typo "ORCLE") -> stop here: no news search, no LLM call, no report.
+            self.fork_unknown_ticker = None
+            if not is_index and realtime_quote is None and not locals().get("historical_bars"):
+                self.fork_unknown_ticker = (
+                    f"Unknown ticker '{code}': no price data found. Check the symbol "
+                    f"(e.g. ORCL for Oracle, NKE for Nike). No AI call was made."
+                )
+                logger.warning(f"[fork] {self.fork_unknown_ticker}")
+                self._emit_progress(20, self.fork_unknown_ticker)
+                return None
+
             if use_agent:
                 logger.info(f"{stock_name}({code}) 启用 Agent 模式进行分析")
                 self._emit_progress(58, f"{stock_name}：正在切换 Agent 分析链路")

@@ -162,7 +162,9 @@ class AnalysisService:
             
             if result is None:
                 logger.warning(f"分析股票 {stock_code} 返回空结果")
-                self.last_error = self.last_error or f"分析股票 {stock_code} 返回空结果"
+                # fork patch_unknown_ticker: pass the clear "Unknown ticker" reason to the task
+                self.last_error = (getattr(pipeline, "fork_unknown_ticker", None)
+                                   or self.last_error or f"分析股票 {stock_code} 返回空结果")
                 return None
 
             if not getattr(result, "success", True):
