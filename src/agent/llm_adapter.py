@@ -104,6 +104,7 @@ _OPT_IN_THINKING_MODELS: Dict[str, dict] = {
     "deepseek-v4-flash": {"reasoning": {"enabled": False}},
     # Hesham 2026-11-27 (fork patch_model_switch): NVIDIA Nemotron via OpenRouter, reasoning OFF too
     "nemotron-3.5-super-vl": {"reasoning": {"enabled": False}},
+    "qwen3.7-flash": {"reasoning": {"enabled": False}},
 }
 
 # Custom model pricing for models not in LiteLLM's built-in price list.

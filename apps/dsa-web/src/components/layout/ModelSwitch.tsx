@@ -7,6 +7,7 @@ import { systemConfigApi } from '../../api/systemConfig';
 const MODELS = [
   { value: 'openai/nvidia/nemotron-3.5-super-vl', label: 'Nemotron · NVIDIA', price: '$0.15 / $0.47 per 1M' },
   { value: 'openai/deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash', price: '$0.09 / $0.18 per 1M' },
+  { value: 'openai/qwen/qwen3.7-flash', label: 'Qwen 3.7 Flash', price: '$0.03 / $0.13 per 1M' },
 ];
 
 export const ModelSwitch: React.FC<{ collapsed?: boolean }> = ({ collapsed = false }) => {
@@ -22,7 +23,8 @@ export const ModelSwitch: React.FC<{ collapsed?: boolean }> = ({ collapsed = fal
   const known = MODELS.some((m) => m.value === current);
 
   const onChange = async (value: string) => {
-    const other = MODELS.find((m) => m.value !== value)?.value ?? '';
+    // 27.11.: backup chain = the other models in list order (Nemotron -> DeepSeek V4 Flash -> Qwen 3.7 Flash)
+    const other = MODELS.filter((m) => m.value !== value).map((m) => m.value).join(',');
     setState('saving');
     try {
       const cfg = await systemConfigApi.getConfig(false);
@@ -65,7 +67,7 @@ export const ModelSwitch: React.FC<{ collapsed?: boolean }> = ({ collapsed = fal
       >
         {!known && <option value="">{current ? `${current} (custom)` : 'Loading…'}</option>}
         {MODELS.map((m) => (
-          <option key={m.value} value={m.value}>{collapsed ? (m.label.startsWith('Nemotron') ? 'NV' : 'DS') : `${m.label} · ${m.price}`}</option>
+          <option key={m.value} value={m.value}>{collapsed ? (m.label.startsWith('Nemotron') ? 'NV' : m.label.startsWith('Qwen') ? 'QW' : 'DS') : `${m.label} · ${m.price}`}</option>
         ))}
       </select>
     </label>
