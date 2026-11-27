@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../common/ConfirmDialog';
 import { StatusDot } from '../common/StatusDot';
 import { UiLanguageToggle } from '../i18n/UiLanguageToggle';
 import { ThemeToggle } from '../theme/ThemeToggle';
+import { ModelSwitch } from './ModelSwitch';   // fork patch_model_switch
 
 type SidebarNavProps = {
   collapsed?: boolean;
@@ -126,6 +127,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ collapsed = false, onNav
       </nav>
 
       <div className="mt-1.5 flex shrink-0 flex-col gap-1.5">
+        <ModelSwitch collapsed={collapsed} />
         <ThemeToggle
           variant={isRail ? 'rail' : 'nav'}
           collapsed={collapsed}
